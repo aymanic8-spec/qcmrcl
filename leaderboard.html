@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classement & Podium — QCM RCL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(28px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .reveal-anim {
+      animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-white font-sans antialiased">
+  <div class="max-w-5xl mx-auto px-4 py-10">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight">Classement en direct</h1>
+        <p class="text-slate-400 text-sm mt-1">
+          Données synchronisées en temps réel depuis Supabase (<span id="status-text" class="text-emerald-400">Connexion...</span>)
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="reveal-btn" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition">
+          Révéler le suivant (5e → 1er)
+        </button>
+        <button id="show-all-btn" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium text-sm transition">
+          Tout afficher
+        </button>
+        <button id="reset-reveal-btn" class="px-4 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:bg-slate-800 text-slate-300 font-medium text-sm transition">
+          Masquer
+        </button>
+      </div>
+    </div>
+
+    <!-- Podium Top 5 -->
+    <section class="mb-10">
+      <h2 class="text-lg font-semibold text-slate-300 mb-4">Podium Top 5</h2>
+      <div id="podium-grid" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end min-h-[220px]">
+        <!-- Filled by JS -->
+      </div>
+    </section>
+
+    <!-- Full Ranking Table -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="text-lg font-semibold">Toutes les équipes (<span id="team-count">0</span>)</h2>
+        <span class="text-xs text-slate-400">Trié par score décroissant, puis heure de soumission</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-xs uppercase tracking-wider text-slate-400 bg-slate-900">
+              <th class="px-5 py-3">Rang</th>
+              <th class="px-5 py-3">Équipe</th>
+              <th class="px-5 py-3">Score</th>
+              <th class="px-5 py-3">Statut</th>
+              <th class="px-5 py-3">Soumis à</th>
+            </tr>
+          </thead>
+          <tbody id="ranking-body" class="divide-y divide-slate-800 text-sm">
+            <tr>
+              <td colspan="5" class="px-5 py-8 text-center text-slate-500">
+                Chargement des équipes...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://rspbxxqdnqvufadcuvpv.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzcGJ4eHFkbnF2dWZhZGN1dnB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MzM0MTEsImV4cCI6MjExMzIwOTQxMX0.fg2wMLG_CZr8Z47QGEpQlysJxuwDUU8sfkMI2A177es";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let teams = [];
+    // How many of the top 5 are revealed (0 = none, 1 = 5th, ..., 5 = 5th down to 1st)
+    let revealedCount = 5;
+
+    const podiumOrder = [3, 1, 0, 2, 4]; // visual order: 4th, 2nd, 1st, 3rd, 5th
+    const rankStyles = {
+      0: { label: "1er", height: "h-52", bg: "bg-gradient-to-t from-amber-600/40 to-amber-400/20 border-amber-400/60", badge: "bg-amber-400 text-slate-950" },
+      1: { label: "2e",  height: "h-44", bg: "bg-gradient-to-t from-slate-500/40 to-slate-300/20 border-slate-300/60", badge: "bg-slate-200 text-slate-950" },
+      2: { label: "3e",  height: "h-36", bg: "bg-gradient-to-t from-orange-700/40 to-orange-500/20 border-orange-400/60", badge: "bg-orange-400 text-slate-950" },
+      3: { label: "4e",  height: "h-28", bg: "bg-slate-800/80 border-slate-700", badge: "bg-slate-700 text-white" },
+      4: { label: "5e",  height: "h-24", bg: "bg-slate-800/60 border-slate-700/70", badge: "bg-slate-700 text-white" },
+    };
+
+    function formatTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderPodium() {
+      const grid = document.getElementById("podium-grid");
+      const top5 = teams.slice(0, 5);
+      // Threshold index: if revealedCount = 1, only rankIndex 4 (5th) is visible
+      const minVisibleIndex = 5 - revealedCount;
+
+      grid.innerHTML = podiumOrder.map(rankIdx => {
+        const team = top5[rankIdx];
+        const style = rankStyles[rankIdx];
+        const isVisible = team && rankIdx >= minVisibleIndex;
+
+        if (!isVisible) {
+          return `
+            <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 ${style.height} flex flex-col items-center justify-center p-3 text-slate-600">
+              <span class="text-xs font-bold uppercase tracking-widest">${style.label}</span>
+              <span class="text-2xl mt-1">?</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="reveal-anim rounded-2xl border ${style.bg} ${style.height} flex flex-col items-center justify-between p-4 text-center shadow-lg">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${style.badge}">${style.label}</span>
+            <div class="my-auto">
+              <p class="font-bold text-base leading-tight break-words">${escapeHtml(team.team_name)}</p>
+              <p class="text-xs text-slate-300 mt-1">${team.is_submitted ? "Terminé" : "En cours"}</p>
+            </div>
+            <p class="text-2xl font-black tracking-tight">${team.score ?? 0}<span class="text-xs font-normal text-slate-300"> pts</span></p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("ranking-body");
+      document.getElementById("team-count").textContent = teams.length;
+
+      if (!teams.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="px-5 py-8 text-center text-slate-500">
+              Aucune équipe enregistrée pour le moment.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = teams.map((team, idx) => `
+        <tr class="hover:bg-slate-800/50 transition">
+          <td class="px-5 py-3 font-bold text-slate-300">#${idx + 1}</td>
+          <td class="px-5 py-3 font-semibold text-white">${escapeHtml(team.team_name)}</td>
+          <td class="px-5 py-3 font-extrabold text-amber-400">${team.score ?? 0} pts</td>
+          <td class="px-5 py-3">
+            ${team.is_submitted
+              ? `<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Soumis</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-xs bg-sky-500/20 text-sky-300 border border-sky-500/30">En cours</span>`
+            }
+          </td>
+          <td class="px-5 py-3 text-slate-400">${formatTime(team.submitted_at || team.created_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function sortTeams(rows) {
+      return [...rows].sort((a, b) => {
+        const scoreDiff = (b.score ?? 0) - (a.score ?? 0);
+        if (scoreDiff !== 0) return scoreDiff;
+        const tA = new Date(a.submitted_at || a.created_at || 0).getTime();
+        const tB = new Date(b.submitted_at || b.created_at || 0).getTime();
+        return tA - tB;
+      });
+    }
+
+    async function loadTeams() {
+      const { data, error } = await sb
+        .from("quiz_sessions")
+        .select("id, team_name, score, is_submitted, submitted_at, created_at");
+
+      if (error) {
+        console.error("Erreur Supabase:", error);
+        document.getElementById("status-text").textContent = "Erreur de connexion";
+        document.getElementById("status-text").className = "text-rose-400";
+        return;
+      }
+
+      teams = sortTeams(data || []);
+      renderPodium();
+      renderTable();
+    }
+
+    function subscribeRealtime() {
+      sb.channel("public:quiz_sessions")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "quiz_sessions" },
+          () => loadTeams()
+        )
+        .subscribe(status => {
+          const el = document.getElementById("status-text");
+          if (status === "SUBSCRIBED") {
+            el.textContent = "En direct";
+            el.className = "text-emerald-400";
+          } else if (status === "CHANNEL_ERROR") {
+            el.textContent = "Hors ligne (rafraîchir)";
+            el.className = "text-amber-400";
+          }
+        });
+    }
+
+    document.getElementById("reveal-btn").addEventListener("click", () => {
+      if (revealedCount < 5) {
+        revealedCount += 1;
+        renderPodium();
+      }
+    });
+
+    document.getElementById("show-all-btn").addEventListener("click", () => {
+      revealedCount = 5;
+      renderPodium();
+    });
+
+    document.getElementById("reset-reveal-btn").addEventListener("click", () => {
+      revealedCount = 0;
+      renderPodium();
+    });
+
+    loadTeams();
+    subscribeRealtime();
+  </script>
+</body>
+</html>
