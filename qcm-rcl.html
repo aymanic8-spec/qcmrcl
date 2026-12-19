@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QCM de Culture Générale — 30 QCM + Traduction</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .option-card { transition: all 0.18s ease-in-out; }
+  </style>
+</head>
+<body id="top" class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Top Bar: Title + Team Badge + Progress + Category Pills -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-2">
+      <div class="flex items-center justify-between gap-4 mb-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+            Q
+          </div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+            QCM de Culture Générale
+          </h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="team-badge" class="hidden sm:inline-block text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200 truncate max-w-[140px]"></span>
+          <span id="progress-text" class="text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">
+            0 / 37 répondues
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+        <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+      </div>
+
+      <!-- Category Quick-Jump Pills -->
+      <nav id="category-nav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" aria-label="Navigation par catégorie">
+        <!-- Populated by JavaScript -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Hero Banner -->
+    <section class="bg-gradient-to-br from-indigo-700 via-indigo-600 to-slate-800 rounded-2xl p-6 sm:p-8 text-white shadow-md mb-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-indigo-100 px-3 py-1 rounded-full mb-3">
+            11 Catégories • 30 QCM + 7 Traduction
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+            Testez vos connaissances générales
+          </h2>
+          <p class="text-indigo-100 text-sm sm:text-base max-w-xl">
+            Sélectionnez une réponse pour les QCM et remplissez les rectangles de traduction. Une fois validé, vos réponses sont verrouillées et envoyées au classement.
+          </p>
+        </div>
+        <div class="hidden sm:flex flex-col items-center justify-center bg-white/10 backdrop-blur-sm rounded-xl px-5 py-4 border border-white/15 shrink-0">
+          <span id="hero-max-points" class="text-3xl font-extrabold">37</span>
+          <span class="text-xs text-indigo-100 font-medium">points max</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Summary Panel (Hidden until submission) -->
+    <section id="results-panel" class="hidden mb-10 scroll-mt-36">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+        <div id="results-header" class="p-6 sm:p-8 bg-indigo-600 text-white text-center sm:text-left">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div>
+              <p class="text-indigo-100 text-sm font-semibold uppercase tracking-wider mb-1">Résultat final — Réponses verrouillées</p>
+              <h2 id="score-message" class="text-2xl sm:text-3xl font-extrabold mb-2">Bravo !</h2>
+              <p id="score-subtitle" class="text-indigo-100 text-sm sm:text-base"></p>
+            </div>
+            <div class="flex items-center gap-4 bg-white/15 backdrop-blur-sm px-6 py-4 rounded-2xl border border-white/20 shrink-0">
+              <div class="text-center">
+                <div class="text-4xl font-extrabold leading-none">
+                  <span id="total-score">0</span><span id="total-denom" class="text-xl text-indigo-200 font-semibold">/37</span>
+                </div>
+                <div id="total-percentage" class="text-sm font-semibold text-indigo-100 mt-1">0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Score Breakdown -->
+        <div class="p-6 sm:p-8">
+          <h3 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            Détail par catégorie
+          </h3>
+          <div id="category-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+            <!-- Populated by JavaScript -->
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <p id="lock-notice" class="text-xs sm:text-sm text-slate-500">
+              Vos réponses ont été enregistrées et verrouillées. Parcourez les questions ci-dessous pour voir la correction.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Form Container -->
+    <form id="quiz-form" class="space-y-10" novalidate>
+      <!-- Questions rendered dynamically by JS -->
+    </form>
+
+    <!-- Bottom Submit Action -->
+    <div id="action-footer" class="mt-10 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p id="footer-status" class="font-semibold text-slate-900 text-sm sm:text-base">
+          0 réponse saisie sur 37
+        </p>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Attention : après validation, vos réponses seront définitivement verrouillées.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <button type="button" id="submit-btn" onclick="submitQuiz()" class="flex-1 sm:flex-none inline-flex justify-center items-center gap-2 px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold text-sm sm:text-base shadow-md shadow-indigo-200 transition cursor-pointer disabled:opacity-60">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span id="submit-btn-text">Valider &amp; Verrouiller</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-6 mt-8">
+    <div id="footer-total-text" class="max-w-4xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+      QCM de Culture Générale — 1 point par bonne réponse (Total : 37 points)
+    </div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500 mt-1">
+      Développé par Yahya HALIMI
+    </div>
+  </footer>
+
+  <!-- Quiz Data & Interactive Logic -->
+  <script>
+    // ============================================================
+    // 1. CONFIGURE YOUR SUPABASE CREDENTIALS HERE
+    // ============================================================
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const LOGIN_PAGE_URL = "home.html"; // or "index.html" depending on your GitHub Pages entry file
+
+    const supabaseClient =
+      SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    const quizData = [
+      {
+        id: "cat-1",
+        number: 1,
+        title: "Religion islamique",
+        shortTitle: "Religion",
+        questions: [
+          {
+            text: "Quelle est la seule sourate du Coran dans laquelle la Basmala apparaît deux fois ?",
+            options: ["Sourate Al-Baqara", "Sourate An-Naml", "Sourate Yassine", "Sourate Al-Kahf"],
+            correct: 1
+          },
+          {
+            text: "Quel compagnon du Prophète ﷺ était surnommé « Sayf Allah Al-Masloul » ?",
+            options: ["Omar Ibn Al-Khattab", "Ali Ibn Abi Talib", "Khalid Ibn Al-Walid", "Abou Oubaïda Ibn Al-Jarrah"],
+            correct: 2
+          },
+          {
+            text: "Quel prophète a combattu Jalout aux côtés du roi Talout ?",
+            options: ["Soulaymane", "Idriss", "Moussa", "Daoud"],
+            correct: 3
+          }
+        ]
+      },
+      {
+        id: "cat-2",
+        number: 2,
+        title: "Histoire",
+        shortTitle: "Histoire",
+        questions: [
+          {
+            text: "En quelle année a eu lieu la bataille des Trois Rois au Maroc ?",
+            options: ["1492", "1578", "1666", "1912"],
+            correct: 1
+          },
+          {
+            text: "Quel traité a instauré le protectorat français sur le Maroc en 1912 ?",
+            options: ["Le traité de Versailles", "Le traité de Tordesillas", "Le traité de Fès", "Le traité de Paris"],
+            correct: 2
+          },
+          {
+            text: "Quelle civilisation est à l'origine de la fondation de Carthage ?",
+            options: ["La civilisation phénicienne", "La civilisation grecque", "La civilisation romaine", "La civilisation égyptienne"],
+            correct: 0
+          }
+        ]
+      },
+      {
+        id: "cat-3",
+        number: 3,
+        title: "Philosophie",
+        shortTitle: "Philosophie",
+        questions: [
+          {
+            text: "Quelle est l'idée fondamentale du concept de « contrat social » chez des philosophes comme Jean-Jacques Rousseau ?",
+            options: [
+              "Le pouvoir absolu du dirigeant est la seule garantie de la paix.",
+              "Le pouvoir politique repose sur un accord volontaire entre les individus au service de l'intérêt général.",
+              "La morale se définit uniquement par la réussite économique de l'individu.",
+              "L'histoire évolue uniquement par la lutte des classes."
+            ],
+            correct: 1
+          },
+          {
+            text: "En théorie de la connaissance, quel courant philosophique affirme que la raison est la source principale de la connaissance certaine, et non les seuls sens ?",
+            options: ["L'empirisme", "Le rationalisme", "Le nihilisme", "Le pragmatisme"],
+            correct: 1
+          },
+          {
+            text: "Quel philosophe a lié le travail/l'action à la conscience et développé la dialectique du « Maître et de l'Esclave » ?",
+            options: ["Georg Wilhelm Friedrich Hegel", "David Hume", "Baruch Spinoza", "Albert Camus"],
+            correct: 0
+          }
+        ]
+      },
+      {
+        id: "cat-4",
+        number: 4,
+        title: "Art et Musique",
+        shortTitle: "Art & Musique",
+        questions: [
+          {
+            text: "Quel artiste a peint le célèbre tableau La Nuit étoilée ?",
+            options: ["Claude Monet", "Vincent van Gogh", "Pablo Picasso", "Paul Gauguin"],
+            correct: 1
+          },
+          {
+            text: "Quel compositeur, devenu progressivement sourd, a tout de même composé la célèbre 9ᵉ Symphonie (« Ode à la joie ») ?",
+            options: ["Wolfgang Amadeus Mozart", "Jean-Sébastien Bach", "Ludwig van Beethoven", "Frédéric Chopin"],
+            correct: 2
+          },
+          {
+            text: "Quel film détient le record historique du plus grand nombre d'entrées / recettes au box-office mondial (hors inflation) ?",
+            options: ["Titanic", "Avatar", "Avengers: Endgame", "Star Wars : Le Réveil de la Force"],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: "cat-5",
+        number: 5,
+        title: "Littérature",
+        shortTitle: "Littérature",
+        questions: [
+          {
+            text: "Quel roman a été écrit par Victor Hugo ?",
+            options: ["Le Rouge et le Noir", "Germinal", "Les Misérables", "Madame Bovary"],
+            correct: 2
+          },
+          {
+            text: "Qui a écrit Kalila wa Dimna ?",
+            options: ["Ibn al moqfaa", "Ibn Hazm", "Taha Hussein", "Najib Mahfoud"],
+            correct: 0
+          },
+          {
+            text: "Quel est l’écrivain arabe qui a obtenu le Prix Nobel de littérature en 1988 ?",
+            options: ["Gibran Khalil Gibran", "Najib Mahfoud", "Mohamed choukri", "Nizar Qabbani"],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: "cat-6",
+        number: 6,
+        title: "Langue française",
+        shortTitle: "Français",
+        questions: [
+          {
+            text: "Quelle institution est chargée depuis 1635 de veiller à la norme de la langue française ?",
+            options: ["Le Collège de France", "L'Académie française", "La Sorbonne", "L'Institut Pasteur"],
+            correct: 1
+          },
+          {
+            text: "Que signifie l'expression « avoir le cafard » ?",
+            options: ["Avoir peur des insectes", "Être très fatigué", "Être triste, déprimé", "Être en colère"],
+            correct: 2
+          },
+          {
+            text: "Quelle organisation regroupe les pays et gouvernements qui ont le français en partage ?",
+            options: ["L'OTAN", "L'UNESCO", "L'Organisation internationale de la Francophonie", "L'Union européenne"],
+            correct: 2
+          }
+        ]
+      },
+      {
+        id: "cat-7",
+        number: 7,
+        title: "Géographie",
+        shortTitle: "Géographie",
+        questions: [
+          {
+            text: "Quel est le plus petit pays du monde ?",
+            options: ["Vatican", "Monaco", "Bahreïn", "Luxembourg"],
+            correct: 0
+          },
+          {
+            text: "Combien y a-t-il de pays en Amérique du Nord ?",
+            options: ["3", "11", "23", "7"],
+            correct: 2
+          },
+          {
+            text: "Quel pays possède le plus grand nombre de frontières terrestres avec d'autres pays ?",
+            options: ["La Russie", "La Chine", "Le Brésil", "L'Inde"],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: "cat-8",
+        number: 8,
+        title: "Politique",
+        shortTitle: "Politique",
+        questions: [
+          {
+            text: "Quelle est la durée du mandat des députés à la Chambre des représentants au Maroc ?",
+            options: ["4 ans", "5 ans", "6 ans", "7 ans"],
+            correct: 1
+          },
+          {
+            text: "Combien de sièges compte la Chambre des représentants au Maroc ?",
+            options: ["165", "480", "395", "1500"],
+            correct: 2,
+            note: "Remarque : le nombre officiel réel de sièges à la Chambre des représentants au Maroc est de 395."
+          },
+          {
+            text: "Quel pays a quitté officiellement l'Union européenne ?",
+            options: ["France", "Italie", "Royaume-Uni", "Allemagne"],
+            correct: 2
+          }
+        ]
+      },
+      {
+        id: "cat-9",
+        number: 9,
+        title: "Sport",
+        shortTitle: "Sport",
+        questions: [
+          {
+            text: "Quelle partie du corps le gardien de but a-t-il le droit d'utiliser dans sa surface de réparation ?",
+            options: ["Uniquement les mains", "Uniquement les pieds", "Les mains et le reste du corps", "Aucune, sauf sur coup franc"],
+            correct: 2
+          },
+          {
+            text: "Au volley-ball, combien de touches de balle au maximum (en plus du contre) une équipe a-t-elle le droit d'effectuer pour renvoyer le ballon dans le camp adverse ?",
+            options: ["2 touches", "3 touches", "4 touches", "5 touches"],
+            correct: 1
+          },
+          {
+            text: "Quel joueur de tennis espagnol, surnommé le « roi de la terre battue », a remporté Roland-Garros à 14 reprises ?",
+            options: ["Nvak Djokovic", "Rojer Fedrer", "Pedro Sanchez", "Rafael Nadal"],
+            correct: 3
+          }
+        ]
+      },
+      {
+        id: "cat-10",
+        number: 10,
+        title: "Sciences et Technologie",
+        shortTitle: "Sciences",
+        questions: [
+          {
+            text: "Quel appareil utilise-t-on pour mesurer la tension électrique ?",
+            options: ["Un ampèremètre", "Un voltmètre", "Un thermomètre", "Un chronomètre"],
+            correct: 1
+          },
+          {
+            text: "Quel est le symbole chimique de l'eau ?",
+            options: ["CO₂", "O₂", "H₂O", "NaCl"],
+            correct: 2
+          },
+          {
+            text: "Quel est le rôle d'un interrupteur dans un circuit électrique simple ?",
+            options: [
+              "Augmenter la vitesse du courant",
+              "Ouvrir ou fermer le circuit (allumer ou éteindre)",
+              "Mesurer la puissance",
+              "Refroidir la batterie"
+            ],
+            correct: 1
+          }
+        ]
+      },
+      {
+        id: "cat-11",
+        number: 11,
+        title: "Traduction",
+        shortTitle: "Traduction",
+        fields: [
+          {
+            text: "Traduisez les noms de ces villes en arabe :",
+            inputs: [
+              {
+                badge: "A",
+                label: "Le Caire",
+                accepted: ["القاهرة", "al-qahira", "al qahira", "alqahira", "qahira"],
+                displayAnswer: "القاهرة (Al-Qahira)"
+              },
+              {
+                badge: "B",
+                label: "Damas",
+                accepted: ["دمشق", "dimashq", "damas"],
+                displayAnswer: "دمشق (Dimashq)"
+              },
+              {
+                badge: "C",
+                label: "Jérusalem",
+                accepted: ["القدس", "al-quds", "al quds", "alquds", "quds"],
+                displayAnswer: "القدس (Al-Quds)"
+              }
+            ]
+          },
+          {
+            text: "Quels sont les noms latinisés donnés à ces savants arabo-musulmans :",
+            inputs: [
+              {
+                badge: "A",
+                label: "Ibn Sina",
+                accepted: ["avicenne", "avicenna"],
+                displayAnswer: "Avicenne"
+              },
+              {
+                badge: "B",
+                label: "Al Zahraoui",
+                accepted: ["abulcasis", "abulqasim", "albukasis"],
+                displayAnswer: "Abulcasis"
+              },
+              {
+                badge: "C",
+                label: "Al Razi",
+                accepted: ["rhazes"],
+                displayAnswer: "Rhazès"
+              }
+            ]
+          },
+          {
+            text: "Comment dit-on en arabe : « j'ai fait d'une pierre deux coups » ?",
+            inputs: [
+              {
+                badge: "R",
+                label: "Expression arabe",
+                accepted: [
+                  "ضربت عصفورين بحجر واحد",
+                  "ضربت عصفورين بحجر",
+                  "darabtou ousfourayn bi-hajarin wahid",
+                  "darabtou ousfourayn bi hajarin wahid",
+                  "darabt ousfourayn bihajar wahid"
+                ],
+                displayAnswer: "ضربت عصفورين بحجر واحد (Darabtou 'ousfourayn bi-hajarin wahid)"
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const optionLetters = ["A", "B", "C", "D"];
+
+    const totalMcqQuestions = quizData
+      .filter((cat) => Array.isArray(cat.questions))
+      .reduce((acc, cat) => acc + cat.questions.length, 0);
+
+    const totalTranslationFields = quizData
+      .filter((cat) => Array.isArray(cat.fields))
+      .reduce((acc, cat) => acc + cat.fields.reduce((sum, item) => sum + item.inputs.length, 0), 0);
+
+    const totalPoints = totalMcqQuestions + totalTranslationFields;
+
+    let userAnswers = {};      // MCQ: "catIdx-qIdx" -> optionIndex
+    let userTranslations = {}; // Translation: "catIdx-itemIdx-inpIdx" -> string
+    let isSubmitted = false;
+
+    function normalizeAnswer(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[’']/g, "'")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function saveDraftToLocal() {
+      localStorage.setItem("quiz_draft_mcq", JSON.stringify(userAnswers));
+      localStorage.setItem("quiz_draft_tr", JSON.stringify(userTranslations));
+    }
+
+    function initQuiz() {
+      // Show team name badge
+      const teamName = localStorage.getItem("quiz_username");
+      const teamBadge = document.getElementById("team-badge");
+      if (teamName) {
+        teamBadge.textContent = teamName;
+        teamBadge.classList.remove("hidden");
+      }
+
+      // Restore draft answers if not yet submitted
+      try {
+        userAnswers = JSON.parse(localStorage.getItem("quiz_draft_mcq") || "{}");
+        userTranslations = JSON.parse(localStorage.getItem("quiz_draft_tr") || "{}");
+      } catch {
+        userAnswers = {};
+        userTranslations = {};
+      }
+
+      const nav = document.getElementById("category-nav");
+      const form = document.getElementById("quiz-form");
+
+      document.getElementById("hero-max-points").textContent = totalPoints;
+      document.getElementById("total-denom").textContent = `/${totalPoints}`;
+      document.getElementById("footer-total-text").textContent =
+        `QCM de Culture Générale — 1 point par bonne réponse (Total : ${totalPoints} points)`;
+
+      nav.innerHTML = quizData.map((cat) => `
+        <a href="#${cat.id}"
+           data-cat-pill="${cat.id}"
+           class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-transparent">
+          ${cat.number}. ${cat.shortTitle}
+        </a>
+      `).join("");
+
+      let globalQuestionNum = 1;
+      form.innerHTML = quizData.map((cat, catIdx) => {
+        if (Array.isArray(cat.fields)) {
+          const catPoints = cat.fields.reduce((sum, item) => sum + item.inputs.length, 0);
+          const itemsHTML = cat.fields.map((item, itemIdx) => {
+            const currentNum = globalQuestionNum++;
+            const inputsHTML = item.inputs.map((inp, inpIdx) => {
+              const key = `${catIdx}-${itemIdx}-${inpIdx}`;
+              const val = (userTranslations[key] || "").replace(/"/g, "&quot;");
+              return `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                  <div class="flex items-center gap-2.5 sm:w-44 shrink-0">
+                    <span class="w-7 h-7 rounded-lg border-2 border-slate-800 bg-white text-slate-900 font-bold text-xs flex items-center justify-center shrink-0">
+                      ${inp.badge}
+                    </span>
+                    <span class="text-sm font-semibold text-slate-800">${inp.label}</span>
+                  </div>
+                  <div class="flex-1">
+                    <input type="text"
+                           id="tr-${key}"
+                           value="${val}"
+                           placeholder="Écrire la réponse..."
+                           oninput="handleTranslationInput('${key}', this.value)"
+                           class="w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2.5 text-sm sm:text-base text-slate-900 focus:outline-none focus:border-indigo-600 transition" />
+                    <p id="tr-feedback-${key}" class="hidden mt-1.5 text-xs font-medium"></p>
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+            return `
+              <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+                <div class="flex items-start gap-3">
+                  <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold shrink-0 mt-0.5">
+                    Q${itemIdx + 1}
+                  </span>
+                  <div class="flex-1">
+                    <h3 class="text-base sm:text-lg font-semibold text-slate-900 leading-snug">
+                      ${item.text}
+                    </h3>
+                    <span class="text-xs text-slate-400 font-medium">
+                      Question ${currentNum} • ${item.inputs.length} pt${item.inputs.length > 1 ? "s" : ""}
+                    </span>
+                  </div>
+                </div>
+                <div class="space-y-2.5">
+                  ${inputsHTML}
+                </div>
+              </article>
+            `;
+          }).join("");
+
+          return `
+            <section id="${cat.id}" class="scroll-mt-36 space-y-4">
+              <div class="flex items-center gap-3 pb-2 border-b border-slate-200">
+                <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+                  ${cat.number}
+                </span>
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${cat.title}</h2>
+                  <p class="text-xs text-slate-500 font-medium">${cat.fields.length} questions • ${catPoints} points</p>
+                </div>
+              </div>
+              <div class="space-y-4">${itemsHTML}</div>
+            </section>
+          `;
+        }
+
+        const questionsHTML = cat.questions.map((q, qIdx) => {
+          const qKey = `${catIdx}-${qIdx}`;
+          const currentNum = globalQuestionNum++;
+          const savedChoice = userAnswers[qKey];
+          const optionsHTML = q.options.map((opt, optIdx) => {
+            const isSelected = savedChoice === optIdx;
+            const labelCls = isSelected
+              ? "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 shadow-sm cursor-pointer select-none"
+              : "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer select-none";
+            const badgeCls = isSelected
+              ? "w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition"
+              : "w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition";
+
+            return `
+              <label for="opt-${qKey}-${optIdx}"
+                     id="label-${qKey}-${optIdx}"
+                     class="${labelCls}">
+                <input type="radio"
+                       id="opt-${qKey}-${optIdx}"
+                       name="q-${qKey}"
+                       value="${optIdx}"
+                       ${isSelected ? "checked" : ""}
+                       onchange="handleSelect('${qKey}', ${optIdx})"
+                       class="sr-only peer" />
+                <span id="badge-${qKey}-${optIdx}" class="${badgeCls}">
+                  ${optionLetters[optIdx]}
+                </span>
+                <span class="text-sm sm:text-base text-slate-700 leading-snug flex-1">
+                  ${opt}
+                </span>
+                <span id="icon-${qKey}-${optIdx}" class="shrink-0 hidden mt-0.5"></span>
+              </label>
+            `;
+          }).join("");
+
+          return `
+            <article id="card-${qKey}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 transition">
+              <div class="flex items-start gap-3 mb-4">
+                <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold shrink-0 mt-0.5">
+                  Q${qIdx + 1}
+                </span>
+                <div class="flex-1">
+                  <h3 class="text-base sm:text-lg font-semibold text-slate-900 leading-snug">
+                    ${q.text}
+                  </h3>
+                  <span class="text-xs text-slate-400 font-medium">Question ${currentNum} • 1 point</span>
+                </div>
+                <span id="qstatus-${qKey}" class="hidden shrink-0 text-xs font-bold px-2.5 py-1 rounded-full"></span>
+              </div>
+              <div class="grid grid-cols-1 gap-2.5">
+                ${optionsHTML}
+              </div>
+              ${q.note ? `<div id="note-${qKey}" class="hidden mt-3 text-xs sm:text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">${q.note}</div>` : ""}
+            </article>
+          `;
+        }).join("");
+
+        return `
+          <section id="${cat.id}" class="scroll-mt-36 space-y-4">
+            <div class="flex items-center gap-3 pb-2 border-b border-slate-200">
+              <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+                ${cat.number}
+              </span>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">${cat.title}</h2>
+                <p class="text-xs text-slate-500 font-medium">${cat.questions.length} questions</p>
+              </div>
+            </div>
+            <div class="space-y-4">
+              ${questionsHTML}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      updateProgress();
+
+      // If already locked/submitted previously, show results immediately
+      if (localStorage.getItem("quiz_locked") === "true") {
+        renderLockedResults(false);
+      }
+    }
+
+    function handleSelect(qKey, optIdx) {
+      if (isSubmitted) return;
+      userAnswers[qKey] = optIdx;
+      saveDraftToLocal();
+
+      const [catIdx, qIdx] = qKey.split("-").map(Number);
+      const q = quizData[catIdx].questions[qIdx];
+
+      q.options.forEach((_, idx) => {
+        const label = document.getElementById(`label-${qKey}-${idx}`);
+        const badge = document.getElementById(`badge-${qKey}-${idx}`);
+        if (idx === optIdx) {
+          label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 shadow-sm cursor-pointer select-none";
+          badge.className = "w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition";
+        } else {
+          label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 cursor-pointer select-none";
+          badge.className = "w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition";
+        }
+      });
+
+      updateProgress();
+    }
+
+    function handleTranslationInput(key, value) {
+      if (isSubmitted) return;
+      userTranslations[key] = value;
+      saveDraftToLocal();
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const mcqAnswered = Object.keys(userAnswers).length;
+      const trAnswered = Object.values(userTranslations).filter((v) => v && v.trim() !== "").length;
+      const answeredCount = mcqAnswered + trAnswered;
+      const percent = Math.round((answeredCount / totalPoints) * 100);
+
+      document.getElementById("progress-text").textContent = `${answeredCount} / ${totalPoints} répondues`;
+      document.getElementById("progress-bar").style.width = `${percent}%`;
+      document.getElementById("footer-status").textContent =
+        `${answeredCount} réponse${answeredCount > 1 ? "s" : ""} saisie${answeredCount > 1 ? "s" : ""} sur ${totalPoints}`;
+    }
+
+    function renderLockedResults(shouldScroll = true) {
+      isSubmitted = true;
+
+      let totalScore = 0;
+      const categoryScores = [];
+
+      quizData.forEach((cat, catIdx) => {
+        let catScore = 0;
+
+        if (Array.isArray(cat.fields)) {
+          let catTotal = 0;
+          cat.fields.forEach((item, itemIdx) => {
+            item.inputs.forEach((inp, inpIdx) => {
+              catTotal++;
+              const key = `${catIdx}-${itemIdx}-${inpIdx}`;
+              const inputEl = document.getElementById(`tr-${key}`);
+              const feedbackEl = document.getElementById(`tr-feedback-${key}`);
+              const rawValue = userTranslations[key] || "";
+              const normValue = normalizeAnswer(rawValue);
+              const acceptedNorm = (inp.accepted || []).map(normalizeAnswer);
+              const isCorrect = normValue !== "" && acceptedNorm.includes(normValue);
+
+              inputEl.disabled = true;
+              feedbackEl.classList.remove("hidden");
+
+              if (isCorrect) {
+                catScore++;
+                totalScore++;
+                inputEl.className = "w-full rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3.5 py-2.5 text-sm sm:text-base text-emerald-950 font-medium";
+                feedbackEl.className = "mt-1.5 text-xs font-semibold text-emerald-700";
+                feedbackEl.textContent = `Correct • +1 pt (Réponse attendue : ${inp.displayAnswer})`;
+              } else {
+                inputEl.className = "w-full rounded-xl border-2 border-rose-500 bg-rose-50 px-3.5 py-2.5 text-sm sm:text-base text-rose-950";
+                feedbackEl.className = "mt-1.5 text-xs font-semibold text-rose-700";
+                feedbackEl.textContent = `Incorrect • 0 pt (Réponse attendue : ${inp.displayAnswer})`;
+              }
+            });
+          });
+
+          categoryScores.push({ title: cat.title, number: cat.number, score: catScore, total: catTotal });
+          return;
+        }
+
+        cat.questions.forEach((q, qIdx) => {
+          const qKey = `${catIdx}-${qIdx}`;
+          const selected = userAnswers[qKey];
+          const isCorrect = selected === q.correct;
+
+          if (isCorrect) {
+            catScore++;
+            totalScore++;
+          }
+
+          q.options.forEach((_, optIdx) => {
+            const input = document.getElementById(`opt-${qKey}-${optIdx}`);
+            const label = document.getElementById(`label-${qKey}-${optIdx}`);
+            const badge = document.getElementById(`badge-${qKey}-${optIdx}`);
+            const icon = document.getElementById(`icon-${qKey}-${optIdx}`);
+            input.disabled = true;
+
+            label.classList.remove("cursor-pointer", "hover:border-indigo-300", "hover:bg-indigo-50/40");
+            label.classList.add("cursor-default");
+
+            if (optIdx === q.correct) {
+              label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 cursor-default select-none";
+              badge.className = "w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+              icon.innerHTML = `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`;
+              icon.classList.remove("hidden");
+            } else if (optIdx === selected && !isCorrect) {
+              label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-rose-500 bg-rose-50 cursor-default select-none";
+              badge.className = "w-7 h-7 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+              icon.innerHTML = `<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+              icon.classList.remove("hidden");
+            } else {
+              label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border border-slate-100 bg-slate-50/60 opacity-75 cursor-default select-none";
+              badge.className = "w-7 h-7 rounded-lg bg-slate-200 text-slate-500 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+            }
+          });
+
+          const qStatus = document.getElementById(`qstatus-${qKey}`);
+          qStatus.classList.remove("hidden");
+          if (selected === undefined) {
+            qStatus.textContent = "Non répondu • 0 pt";
+            qStatus.className = "shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600";
+          } else if (isCorrect) {
+            qStatus.textContent = "Correct • +1 pt";
+            qStatus.className = "shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700";
+          } else {
+            qStatus.textContent = "Incorrect • 0 pt";
+            qStatus.className = "shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700";
+          }
+
+          const noteEl = document.getElementById(`note-${qKey}`);
+          if (noteEl) noteEl.classList.remove("hidden");
+        });
+
+        categoryScores.push({ title: cat.title, number: cat.number, score: catScore, total: cat.questions.length });
+      });
+
+      const percentage = Math.round((totalScore / totalPoints) * 100);
+      let msg = "";
+      let sub = "";
+      if (percentage >= 85) {
+        msg = "Excellent travail ! 🏆";
+        sub = "Votre culture générale est impressionnante. Félicitations !";
+      } else if (percentage >= 65) {
+        msg = "Très bon résultat ! 👏";
+        sub = "Vous avez de solides connaissances dans la plupart des domaines.";
+      } else if (percentage >= 45) {
+        msg = "Bon effort ! 💪";
+        sub = "Vous êtes sur la bonne voie. Consultez la correction pour progresser.";
+      } else {
+        msg = "Continuez à apprendre ! 📚";
+        sub = "C'est une excellente occasion de découvrir de nouvelles réponses ci-dessous.";
+      }
+
+      document.getElementById("total-score").textContent = totalScore;
+      document.getElementById("total-percentage").textContent = `${percentage}%`;
+      document.getElementById("score-message").textContent = msg;
+      document.getElementById("score-subtitle").textContent = sub;
+
+      const breakdownEl = document.getElementById("category-breakdown");
+      breakdownEl.innerHTML = categoryScores.map((c) => {
+        const pct = Math.round((c.score / c.total) * 100);
+        const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-indigo-500" : "bg-rose-500";
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between text-sm mb-1.5">
+              <span class="font-semibold text-slate-800 truncate pr-2">${c.number}. ${c.title}</span>
+              <span class="font-bold text-slate-900 shrink-0">${c.score} / ${c.total}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const resultsPanel = document.getElementById("results-panel");
+      resultsPanel.classList.remove("hidden");
+
+      document.getElementById("submit-btn").classList.add("hidden");
+      document.getElementById("footer-status").textContent = `Quiz terminé et verrouillé — Score final : ${totalScore} / ${totalPoints} (${percentage}%)`;
+
+      if (shouldScroll) {
+        resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return totalScore;
+    }
+
+    async function submitQuiz() {
+      if (isSubmitted) return;
+
+      const submitBtn = document.getElementById("submit-btn");
+      const submitBtnText = document.getElementById("submit-btn-text");
+      submitBtn.disabled = true;
+      submitBtnText.textContent = "Enregistrement...";
+
+      // Lock & score locally
+      const finalScore = renderLockedResults(true);
+      localStorage.setItem("quiz_locked", "true");
+
+      // Sync to Supabase if configured
+      if (supabaseClient) {
+        try {
+          const deviceId = localStorage.getItem("quiz_device_id");
+          const teamName = localStorage.getItem("quiz_username") || "Équipe";
+          const sessionId = localStorage.getItem("quiz_session_id");
+
+          const payload = {
+            score: finalScore,
+            is_submitted: true,
+            submitted_at: new Date().toISOString(),
+            answers_mcq: userAnswers,
+            answers_tr: userTranslations
+          };
+
+          if (sessionId) {
+            await supabaseClient.from("quiz_sessions").update(payload).eq("id", sessionId);
+          } else if (deviceId) {
+            await supabaseClient
+              .from("quiz_sessions")
+              .upsert({ device_id: deviceId, team_name: teamName, ...payload }, { onConflict: "device_id" });
+          }
+        } catch (err) {
+          console.error("Failed to sync score to Supabase:", err);
+        }
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initQuiz);
+  </script>
+</body>
+</html>
