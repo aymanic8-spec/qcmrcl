@@ -532,13 +532,7 @@
       }
 
       // Restore draft answers if not yet submitted
-      try {
-        userAnswers = JSON.parse(localStorage.getItem("quiz_draft_mcq") || "{}");
-        userTranslations = JSON.parse(localStorage.getItem("quiz_draft_tr") || "{}");
-      } catch {
-        userAnswers = {};
-        userTranslations = {};
-      }
+      
 
       const nav = document.getElementById("category-nav");
       const form = document.getElementById("quiz-form");
