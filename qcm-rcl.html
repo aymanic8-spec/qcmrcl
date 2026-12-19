@@ -515,6 +515,14 @@
     }
 
     function initQuiz() {
+      // Auto-clear previous answers & lock state on every refresh
+      localStorage.removeItem("quiz_locked");
+      localStorage.removeItem("quiz_draft_mcq");
+      localStorage.removeItem("quiz_draft_tr");
+      userAnswers = {};
+      userTranslations = {};
+      isSubmitted = false;
+
       // Show team name badge
       const teamName = localStorage.getItem("quiz_username");
       const teamBadge = document.getElementById("team-badge");
