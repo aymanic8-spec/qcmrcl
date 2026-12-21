@@ -102,7 +102,8 @@
     localStorage.removeItem("quiz_device_id");
     localStorage.removeItem("quiz_session_id");
     localStorage.removeItem("quiz_locked");
-
+    localStorage.removeItem("quiz_username");
+    
     const SUPABASE_URL = "https://rspbxxqdnqvufadcuvpv.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzcGJ4eHFkbnF2dWZhZGN1dnB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MzM0MTEsImV4cCI6MjExMzIwOTQxMX0.fg2wMLG_CZr8Z47QGEpQlysJxuwDUU8sfkMI2A177es";
     const QUIZ_PAGE_URL = "qcm-rcl.html";
@@ -127,10 +128,7 @@
     const submitBtn = document.getElementById("submit-btn");
     const submitBtnText = document.getElementById("submit-btn-text");
 
-    const savedName = localStorage.getItem("quiz_username");
-    if (savedName) {
-      input.value = savedName;
-    }
+    
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
