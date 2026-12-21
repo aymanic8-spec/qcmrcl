@@ -161,7 +161,7 @@
     // ============================================================
     const SUPABASE_URL = "https://rspbxxqdnqvufadcuvpv.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJzcGJ4eHFkbnF2dWZhZGN1dnB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MzM0MTEsImV4cCI6MjExMzIwOTQxMX0.fg2wMLG_CZr8Z47QGEpQlysJxuwDUU8sfkMI2A177es";
-    const LOGIN_PAGE_URL = "index.html"; // or ".html" depending on your GitHub Pages entry file
+    const LOGIN_PAGE_URL = "index.html"; 
 
     const supabaseClient =
       SUPABASE_URL !== "YOUR_SUPABASE_URL" && SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
@@ -178,17 +178,14 @@
           {
             text: "Quelle est la seule sourate du Coran dans laquelle la Basmala apparaît deux fois ?",
             options: ["Sourate Al-Baqara", "Sourate An-Naml", "Sourate Yassine", "Sourate Al-Kahf"],
-            correct: 1
           },
           {
             text: "Quel compagnon du Prophète ﷺ était surnommé « Sayf Allah Al-Masloul » ?",
             options: ["Omar Ibn Al-Khattab", "Ali Ibn Abi Talib", "Khalid Ibn Al-Walid", "Abou Oubaïda Ibn Al-Jarrah"],
-            correct: 2
           },
           {
             text: "Quel prophète a combattu Jalout aux côtés du roi Talout ?",
             options: ["Soulaymane", "Idriss", "Moussa", "Daoud"],
-            correct: 3
           }
         ]
       },
@@ -201,17 +198,14 @@
           {
             text: "En quelle année a eu lieu la bataille des Trois Rois au Maroc ?",
             options: ["1492", "1578", "1666", "1912"],
-            correct: 1
           },
           {
             text: "Quel traité a instauré le protectorat français sur le Maroc en 1912 ?",
             options: ["Le traité de Versailles", "Le traité de Tordesillas", "Le traité de Fès", "Le traité de Paris"],
-            correct: 2
           },
           {
             text: "Quelle civilisation est à l'origine de la fondation de Carthage ?",
             options: ["La civilisation phénicienne", "La civilisation grecque", "La civilisation romaine", "La civilisation égyptienne"],
-            correct: 0
           }
         ]
       },
@@ -229,17 +223,14 @@
               "La morale se définit uniquement par la réussite économique de l'individu.",
               "L'histoire évolue uniquement par la lutte des classes."
             ],
-            correct: 1
           },
           {
             text: "En théorie de la connaissance, quel courant philosophique affirme que la raison est la source principale de la connaissance certaine, et non les seuls sens ?",
-            options: ["L'empirisme", "Le rationalisme", "Le nihilisme", "Le pragmatisme"],
-            correct: 1
+            options: ["L'empirisme", "Le rationalisme", "Le nihilisme", "Le pragmatisme"]
           },
           {
             text: "Quel philosophe a lié le travail/l'action à la conscience et développé la dialectique du « Maître et de l'Esclave » ?",
             options: ["Georg Wilhelm Friedrich Hegel", "David Hume", "Baruch Spinoza", "Albert Camus"],
-            correct: 0
           }
         ]
       },
@@ -252,17 +243,14 @@
           {
             text: "Quel artiste a peint le célèbre tableau La Nuit étoilée ?",
             options: ["Claude Monet", "Vincent van Gogh", "Pablo Picasso", "Paul Gauguin"],
-            correct: 1
           },
           {
             text: "Quel compositeur, devenu progressivement sourd, a tout de même composé la célèbre 9ᵉ Symphonie (« Ode à la joie ») ?",
             options: ["Wolfgang Amadeus Mozart", "Jean-Sébastien Bach", "Ludwig van Beethoven", "Frédéric Chopin"],
-            correct: 2
           },
           {
             text: "Quel film détient le record historique du plus grand nombre d'entrées / recettes au box-office mondial (hors inflation) ?",
             options: ["Titanic", "Avatar", "Avengers: Endgame", "Star Wars : Le Réveil de la Force"],
-            correct: 1
           }
         ]
       },
@@ -275,17 +263,14 @@
           {
             text: "Quel roman a été écrit par Victor Hugo ?",
             options: ["Le Rouge et le Noir", "Germinal", "Les Misérables", "Madame Bovary"],
-            correct: 2
           },
           {
             text: "Qui a écrit Kalila wa Dimna ?",
             options: ["Ibn al moqfaa", "Ibn Hazm", "Taha Hussein", "Najib Mahfoud"],
-            correct: 0
           },
           {
             text: "Quel est l’écrivain arabe qui a obtenu le Prix Nobel de littérature en 1988 ?",
             options: ["Gibran Khalil Gibran", "Najib Mahfoud", "Mohamed choukri", "Nizar Qabbani"],
-            correct: 1
           }
         ]
       },
@@ -298,17 +283,14 @@
           {
             text: "Quelle institution est chargée depuis 1635 de veiller à la norme de la langue française ?",
             options: ["Le Collège de France", "L'Académie française", "La Sorbonne", "L'Institut Pasteur"],
-            correct: 1
           },
           {
             text: "Que signifie l'expression « avoir le cafard » ?",
             options: ["Avoir peur des insectes", "Être très fatigué", "Être triste, déprimé", "Être en colère"],
-            correct: 2
           },
           {
             text: "Quelle organisation regroupe les pays et gouvernements qui ont le français en partage ?",
             options: ["L'OTAN", "L'UNESCO", "L'Organisation internationale de la Francophonie", "L'Union européenne"],
-            correct: 2
           }
         ]
       },
@@ -321,17 +303,14 @@
           {
             text: "Quel est le plus petit pays du monde ?",
             options: ["Vatican", "Monaco", "Bahreïn", "Luxembourg"],
-            correct: 0
           },
           {
             text: "Combien y a-t-il de pays en Amérique du Nord ?",
             options: ["3", "11", "23", "7"],
-            correct: 2
           },
           {
             text: "Quel pays possède le plus grand nombre de frontières terrestres avec d'autres pays ?",
             options: ["La Russie", "La Chine", "Le Brésil", "L'Inde"],
-            correct: 1
           }
         ]
       },
@@ -344,18 +323,14 @@
           {
             text: "Quelle est la durée du mandat des députés à la Chambre des représentants au Maroc ?",
             options: ["4 ans", "5 ans", "6 ans", "7 ans"],
-            correct: 1
           },
           {
             text: "Combien de sièges compte la Chambre des représentants au Maroc ?",
             options: ["165", "480", "395", "1500"],
-            correct: 2,
-            note: "Remarque : le nombre officiel réel de sièges à la Chambre des représentants au Maroc est de 395."
           },
           {
             text: "Quel pays a quitté officiellement l'Union européenne ?",
             options: ["France", "Italie", "Royaume-Uni", "Allemagne"],
-            correct: 2
           }
         ]
       },
@@ -368,17 +343,14 @@
           {
             text: "Quelle partie du corps le gardien de but a-t-il le droit d'utiliser dans sa surface de réparation ?",
             options: ["Uniquement les mains", "Uniquement les pieds", "Les mains et le reste du corps", "Aucune, sauf sur coup franc"],
-            correct: 2
           },
           {
             text: "Au volley-ball, combien de touches de balle au maximum (en plus du contre) une équipe a-t-elle le droit d'effectuer pour renvoyer le ballon dans le camp adverse ?",
             options: ["2 touches", "3 touches", "4 touches", "5 touches"],
-            correct: 1
           },
           {
             text: "Quel joueur de tennis espagnol, surnommé le « roi de la terre battue », a remporté Roland-Garros à 14 reprises ?",
             options: ["Nvak Djokovic", "Rojer Fedrer", "Pedro Sanchez", "Rafael Nadal"],
-            correct: 3
           }
         ]
       },
@@ -391,12 +363,10 @@
           {
             text: "Quel appareil utilise-t-on pour mesurer la tension électrique ?",
             options: ["Un ampèremètre", "Un voltmètre", "Un thermomètre", "Un chronomètre"],
-            correct: 1
           },
           {
             text: "Quel est le symbole chimique de l'eau ?",
             options: ["CO₂", "O₂", "H₂O", "NaCl"],
-            correct: 2
           },
           {
             text: "Quel est le rôle d'un interrupteur dans un circuit électrique simple ?",
@@ -406,7 +376,6 @@
               "Mesurer la puissance",
               "Refroidir la batterie"
             ],
-            correct: 1
           }
         ]
       },
@@ -422,20 +391,16 @@
               {
                 badge: "A",
                 label: "Le Caire",
-                accepted: ["القاهرة", "al-qahira", "al qahira", "alqahira", "qahira"],
-                displayAnswer: "القاهرة (Al-Qahira)"
+
               },
               {
                 badge: "B",
                 label: "Damas",
-                accepted: ["دمشق", "dimashq", "damas"],
-                displayAnswer: "دمشق (Dimashq)"
+
               },
               {
                 badge: "C",
                 label: "Jérusalem",
-                accepted: ["القدس", "al-quds", "al quds", "alquds", "quds"],
-                displayAnswer: "القدس (Al-Quds)"
               }
             ]
           },
@@ -445,20 +410,14 @@
               {
                 badge: "A",
                 label: "Ibn Sina",
-                accepted: ["avicenne", "avicenna"],
-                displayAnswer: "Avicenne"
               },
               {
                 badge: "B",
                 label: "Al Zahraoui",
-                accepted: ["abulcasis", "abulqasim", "albukasis"],
-                displayAnswer: "Abulcasis"
               },
               {
                 badge: "C",
                 label: "Al Razi",
-                accepted: ["rhazes"],
-                displayAnswer: "Rhazès"
               }
             ]
           },
@@ -468,14 +427,6 @@
               {
                 badge: "R",
                 label: "Expression arabe",
-                accepted: [
-                  "ضربت عصفورين بحجر واحد",
-                  "ضربت عصفورين بحجر",
-                  "darabtou ousfourayn bi-hajarin wahid",
-                  "darabtou ousfourayn bi hajarin wahid",
-                  "darabt ousfourayn bihajar wahid"
-                ],
-                displayAnswer: "ضربت عصفورين بحجر واحد (Darabtou 'ousfourayn bi-hajarin wahid)"
               }
             ]
           }
@@ -499,56 +450,54 @@
     let userTranslations = {}; // Translation: "catIdx-itemIdx-inpIdx" -> string
     let isSubmitted = false;
 
-    function normalizeAnswer(str) {
-      return (str || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[’']/g, "'")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
 
     function saveDraftToLocal() {
       localStorage.setItem("quiz_draft_mcq", JSON.stringify(userAnswers));
       localStorage.setItem("quiz_draft_tr", JSON.stringify(userTranslations));
     }
 
-    function initQuiz() {
-      // Auto-clear previous answers & lock state on every refresh
-      localStorage.removeItem("quiz_locked");
-      localStorage.removeItem("quiz_draft_mcq");
-      localStorage.removeItem("quiz_draft_tr");
-      userAnswers = {};
-      userTranslations = {};
-      isSubmitted = false;
+      function initQuiz() {
+        // Auto-clear previous answers & lock state on every refresh
+        localStorage.removeItem("quiz_locked");
+        localStorage.removeItem("quiz_draft_mcq");
+        localStorage.removeItem("quiz_draft_tr");
+        userAnswers = {};
+        userTranslations = {};
+        isSubmitted = false;
+  
+        // Show team name badge
+        const teamName = localStorage.getItem("quiz_username");
+        const teamBadge = document.getElementById("team-badge");
+        if (teamName) {
+          teamBadge.textContent = teamName;
+          teamBadge.classList.remove("hidden");
+        }
 
-      // Show team name badge
-      const teamName = localStorage.getItem("quiz_username");
-      const teamBadge = document.getElementById("team-badge");
-      if (teamName) {
-        teamBadge.textContent = teamName;
-        teamBadge.classList.remove("hidden");
-      }
 
-      // Restore draft answers if not yet submitted
-      
+        // Restore draft  answers if not yet submitted
+        try {
+          userAnswers = JSON.parse(localStorage.getItem("quiz_draft_mcq") || "{}");
+          userTranslations = JSON.parse(localStorage.getItem("quiz_draft_tr") || "{}");
+        } catch {
+          userAnswers = {};
+          userTranslations = {};
+        }
 
-      const nav = document.getElementById("category-nav");
-      const form = document.getElementById("quiz-form");
+        const nav = document.getElementById("category-nav");
+        const form = document.getElementById("quiz-form");
 
-      document.getElementById("hero-max-points").textContent = totalPoints;
-      document.getElementById("total-denom").textContent = `/${totalPoints}`;
-      document.getElementById("footer-total-text").textContent =
+        document.getElementById("hero-max-points").textContent = totalPoints;
+        document.getElementById("total-denom").textContent = `/${totalPoints}`;
+        document.getElementById("footer-total-text").textContent =
         `QCM de Culture Générale — 1 point par bonne réponse (Total : ${totalPoints} points)`;
 
-      nav.innerHTML = quizData.map((cat) => `
-        <a href="#${cat.id}"
-           data-cat-pill="${cat.id}"
-           class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-transparent">
-          ${cat.number}. ${cat.shortTitle}
-        </a>
-      `).join("");
+        nav.innerHTML = quizData.map((cat) => `
+          <a href="#${cat.id}"
+            data-cat-pill="${cat.id}"
+            class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-transparent">
+            ${cat.number}. ${cat.shortTitle}
+          </a>
+        `).join("");
 
       let globalQuestionNum = 1;
       form.innerHTML = quizData.map((cat, catIdx) => {
@@ -743,88 +692,56 @@
         `${answeredCount} réponse${answeredCount > 1 ? "s" : ""} saisie${answeredCount > 1 ? "s" : ""} sur ${totalPoints}`;
     }
 
-    function renderLockedResults(shouldScroll = true) {
+    function renderLockedResults(shouldScroll = true, report = {}) {
       isSubmitted = true;
 
-      let totalScore = 0;
-      const categoryScores = [];
+      const safeScore = Number(report.score) || 0;
+      const mcqReport = report.mcq || {};
+      const trReport = report.tr || {};
 
-      quizData.forEach((cat, catIdx) => {
-        let catScore = 0;
+      // Lock & color MCQ options using server report only
+      document.querySelectorAll('input[id^="opt-"]').forEach((input) => {
+        input.disabled = true;
+      });
+      document.querySelectorAll('[id^="label-"]').forEach((label) => {
+        label.classList.remove("cursor-pointer", "hover:border-indigo-300", "hover:bg-indigo-50/40");
+        label.classList.add("cursor-default");
+      });
 
-        if (Array.isArray(cat.fields)) {
-          let catTotal = 0;
-          cat.fields.forEach((item, itemIdx) => {
-            item.inputs.forEach((inp, inpIdx) => {
-              catTotal++;
-              const key = `${catIdx}-${itemIdx}-${inpIdx}`;
-              const inputEl = document.getElementById(`tr-${key}`);
-              const feedbackEl = document.getElementById(`tr-feedback-${key}`);
-              const rawValue = userTranslations[key] || "";
-              const normValue = normalizeAnswer(rawValue);
-              const acceptedNorm = (inp.accepted || []).map(normalizeAnswer);
-              const isCorrect = normValue !== "" && acceptedNorm.includes(normValue);
+      Object.entries(mcqReport).forEach(([qKey, info]) => {
+        const selected = info.selected;
+        const correctIdx = info.correct;
+        const isCorrect = Boolean(info.is_correct);
 
-              inputEl.disabled = true;
-              feedbackEl.classList.remove("hidden");
+        document.querySelectorAll(`[id^="label-${qKey}-"]`).forEach((label) => {
+          const optIdx = Number(label.id.split("-").pop());
+          const badge = document.getElementById(`badge-${qKey}-${optIdx}`);
+          const icon = document.getElementById(`icon-${qKey}-${optIdx}`);
 
-              if (isCorrect) {
-                catScore++;
-                totalScore++;
-                inputEl.className = "w-full rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3.5 py-2.5 text-sm sm:text-base text-emerald-950 font-medium";
-                feedbackEl.className = "mt-1.5 text-xs font-semibold text-emerald-700";
-                feedbackEl.textContent = `Correct • +1 pt (Réponse attendue : ${inp.displayAnswer})`;
-              } else {
-                inputEl.className = "w-full rounded-xl border-2 border-rose-500 bg-rose-50 px-3.5 py-2.5 text-sm sm:text-base text-rose-950";
-                feedbackEl.className = "mt-1.5 text-xs font-semibold text-rose-700";
-                feedbackEl.textContent = `Incorrect • 0 pt (Réponse attendue : ${inp.displayAnswer})`;
-              }
-            });
-          });
-
-          categoryScores.push({ title: cat.title, number: cat.number, score: catScore, total: catTotal });
-          return;
-        }
-
-        cat.questions.forEach((q, qIdx) => {
-          const qKey = `${catIdx}-${qIdx}`;
-          const selected = userAnswers[qKey];
-          const isCorrect = selected === q.correct;
-
-          if (isCorrect) {
-            catScore++;
-            totalScore++;
-          }
-
-          q.options.forEach((_, optIdx) => {
-            const input = document.getElementById(`opt-${qKey}-${optIdx}`);
-            const label = document.getElementById(`label-${qKey}-${optIdx}`);
-            const badge = document.getElementById(`badge-${qKey}-${optIdx}`);
-            const icon = document.getElementById(`icon-${qKey}-${optIdx}`);
-            input.disabled = true;
-
-            label.classList.remove("cursor-pointer", "hover:border-indigo-300", "hover:bg-indigo-50/40");
-            label.classList.add("cursor-default");
-
-            if (optIdx === q.correct) {
-              label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 cursor-default select-none";
-              badge.className = "w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+          if (optIdx === correctIdx) {
+            label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 cursor-default select-none";
+            if (badge) badge.className = "w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+            if (icon) {
               icon.innerHTML = `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>`;
               icon.classList.remove("hidden");
-            } else if (optIdx === selected && !isCorrect) {
-              label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-rose-500 bg-rose-50 cursor-default select-none";
-              badge.className = "w-7 h-7 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+            }
+          } else if (optIdx === selected && !isCorrect) {
+            label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border-2 border-rose-500 bg-rose-50 cursor-default select-none";
+            if (badge) badge.className = "w-7 h-7 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+            if (icon) {
               icon.innerHTML = `<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
               icon.classList.remove("hidden");
-            } else {
-              label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border border-slate-100 bg-slate-50/60 opacity-75 cursor-default select-none";
-              badge.className = "w-7 h-7 rounded-lg bg-slate-200 text-slate-500 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
             }
-          });
+          } else {
+            label.className = "option-card flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border border-slate-100 bg-slate-50/60 opacity-75 cursor-default select-none";
+            if (badge) badge.className = "w-7 h-7 rounded-lg bg-slate-200 text-slate-500 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+          }
+        });
 
-          const qStatus = document.getElementById(`qstatus-${qKey}`);
+        const qStatus = document.getElementById(`qstatus-${qKey}`);
+        if (qStatus) {
           qStatus.classList.remove("hidden");
-          if (selected === undefined) {
+          if (selected === null || selected === undefined) {
             qStatus.textContent = "Non répondu • 0 pt";
             qStatus.className = "shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600";
           } else if (isCorrect) {
@@ -834,64 +751,60 @@
             qStatus.textContent = "Incorrect • 0 pt";
             qStatus.className = "shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700";
           }
-
-          const noteEl = document.getElementById(`note-${qKey}`);
-          if (noteEl) noteEl.classList.remove("hidden");
-        });
-
-        categoryScores.push({ title: cat.title, number: cat.number, score: catScore, total: cat.questions.length });
+        }
       });
 
-      const percentage = Math.round((totalScore / totalPoints) * 100);
-      let msg = "";
-      let sub = "";
-      if (percentage >= 85) {
-        msg = "Excellent travail ! 🏆";
-        sub = "Votre culture générale est impressionnante. Félicitations !";
-      } else if (percentage >= 65) {
-        msg = "Très bon résultat ! 👏";
-        sub = "Vous avez de solides connaissances dans la plupart des domaines.";
-      } else if (percentage >= 45) {
-        msg = "Bon effort ! 💪";
-        sub = "Vous êtes sur la bonne voie. Consultez la correction pour progresser.";
-      } else {
-        msg = "Continuez à apprendre ! 📚";
-        sub = "C'est une excellente occasion de découvrir de nouvelles réponses ci-dessous.";
-      }
+      // Lock & correct translation inputs using server report only
+      document.querySelectorAll('input[id^="tr-"]').forEach((inputEl) => {
+        inputEl.disabled = true;
+        const key = inputEl.id.replace("tr-", "");
+        const feedbackEl = document.getElementById(`tr-feedback-${key}`);
+        const info = trReport[key];
+        if (!info || !feedbackEl) return;
 
-      document.getElementById("total-score").textContent = totalScore;
+        feedbackEl.classList.remove("hidden");
+        if (info.is_correct) {
+          inputEl.className = "w-full rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3.5 py-2.5 text-sm sm:text-base text-emerald-950 font-medium";
+          feedbackEl.className = "mt-1.5 text-xs font-semibold text-emerald-700";
+          feedbackEl.textContent = `Correct • +1 pt (Réponse attendue : ${info.display_answer})`;
+        } else {
+          inputEl.className = "w-full rounded-xl border-2 border-rose-500 bg-rose-50 px-3.5 py-2.5 text-sm sm:text-base text-rose-950";
+          feedbackEl.className = "mt-1.5 text-xs font-semibold text-rose-700";
+          feedbackEl.textContent = `Incorrect • 0 pt (Réponse attendue : ${info.display_answer})`;
+        }
+      });
+
+      const percentage = totalPoints > 0 ? Math.round((safeScore / totalPoints) * 100) : 0;
+      let msg = "Continuez à apprendre ! 📚";
+      let sub = "Merci pour votre participation.";
+      if (percentage >= 85) { msg = "Excellent travail ! 🏆"; sub = "Votre culture générale est impressionnante. Félicitations !"; }
+      else if (percentage >= 65) { msg = "Très bon résultat ! 👏"; sub = "Vous avez de solides connaissances dans la plupart des domaines."; }
+      else if (percentage >= 45) { msg = "Bon effort ! 💪"; sub = "Vous êtes sur la bonne voie."; }
+
+      document.getElementById("total-score").textContent = safeScore;
       document.getElementById("total-percentage").textContent = `${percentage}%`;
       document.getElementById("score-message").textContent = msg;
       document.getElementById("score-subtitle").textContent = sub;
 
       const breakdownEl = document.getElementById("category-breakdown");
-      breakdownEl.innerHTML = categoryScores.map((c) => {
-        const pct = Math.round((c.score / c.total) * 100);
-        const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-indigo-500" : "bg-rose-500";
-        return `
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="flex items-center justify-between text-sm mb-1.5">
-              <span class="font-semibold text-slate-800 truncate pr-2">${c.number}. ${c.title}</span>
-              <span class="font-bold text-slate-900 shrink-0">${c.score} / ${c.total}</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
+      if (breakdownEl) {
+        breakdownEl.innerHTML = "";
+        breakdownEl.classList.add("hidden");
+      }
 
       const resultsPanel = document.getElementById("results-panel");
       resultsPanel.classList.remove("hidden");
-
       document.getElementById("submit-btn").classList.add("hidden");
-      document.getElementById("footer-status").textContent = `Quiz terminé et verrouillé — Score final : ${totalScore} / ${totalPoints} (${percentage}%)`;
+      document.getElementById("footer-status").textContent =
+        `Quiz terminé et verrouillé — Score final : ${safeScore} / ${totalPoints} (${percentage}%)`;
 
       if (shouldScroll) {
         resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      return totalScore;
+      return safeScore;
     }
+
+
 
     async function submitQuiz() {
       if (isSubmitted) return;
@@ -901,37 +814,35 @@
       submitBtn.disabled = true;
       submitBtnText.textContent = "Enregistrement...";
 
-      // Lock & score locally
-      const finalScore = renderLockedResults(true);
-      localStorage.setItem("quiz_locked", "true");
+      const sessionId = localStorage.getItem("quiz_session_id");
+      const deviceId = localStorage.getItem("quiz_device_id");
 
-      // Sync to Supabase if configured
-      if (supabaseClient) {
-        try {
-          const deviceId = localStorage.getItem("quiz_device_id");
-          const teamName = localStorage.getItem("quiz_username") || "Équipe";
-          const sessionId = localStorage.getItem("quiz_session_id");
-
-          const payload = {
-            score: finalScore,
-            is_submitted: true,
-            submitted_at: new Date().toISOString(),
-            answers_mcq: userAnswers,
-            answers_tr: userTranslations
-          };
-
-          if (sessionId) {
-            await supabaseClient.from("quiz_sessions").update(payload).eq("id", sessionId);
-          } else if (deviceId) {
-            await supabaseClient
-              .from("quiz_sessions")
-              .upsert({ device_id: deviceId, team_name: teamName, ...payload }, { onConflict: "device_id" });
-          }
-        } catch (err) {
-          console.error("Failed to sync score to Supabase:", err);
-        }
+      if (!supabaseClient || !sessionId || !deviceId) {
+        submitBtn.disabled = false;
+        submitBtnText.textContent = "Valider & Verrouiller";
+        alert("Session introuvable. Retournez sur la page de connexion.");
+        return;
       }
+
+      const { data: report, error } = await supabaseClient.rpc("submit_quiz_session", {
+        p_session_id: sessionId,
+        p_device_id: deviceId,
+        p_answers_mcq: userAnswers,
+        p_answers_tr: userTranslations
+      });
+
+      if (error || !report) {
+        console.error("RPC submit error:", error);
+        submitBtn.disabled = false;
+        submitBtnText.textContent = "Valider & Verrouiller";
+        alert("Erreur lors de la validation du quiz.");
+        return;
+      }
+
+      localStorage.setItem("quiz_locked", "true");
+      renderLockedResults(true, report);
     }
+
 
     window.addEventListener("DOMContentLoaded", initQuiz);
   </script>
